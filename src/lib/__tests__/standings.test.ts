@@ -27,8 +27,8 @@ const R2 = race(2, "Race 2", [
 const R3 = race(3, "Race 3"); // scheduled, no results
 
 const USERS: User[] = [
-  { id: 1, username: "alice" },
-  { id: 2, username: "bob" },
+  { id: 1, username: "alice", isActive: true },
+  { id: 2, username: "bob", isActive: true },
 ];
 
 describe("scoreUserRace", () => {
