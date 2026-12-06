@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculatePoints, calculateDriverBreakdown } from "../scoring";
+import { calculatePoints, calculateDriverBreakdown, getPointsForPosition } from "../scoring";
 import type { RaceResult } from "../types";
 
 const RESULTS: RaceResult[] = [
@@ -47,6 +47,18 @@ describe("calculatePoints", () => {
   it("is unaffected by extra results beyond position 5", () => {
     const results6 = [...RESULTS, { id: "RUS", points: 8 }];
     expect(calculatePoints(["VER", "NOR", "LEC", "HAM", "PIA"], results6)).toBe(80);
+  });
+});
+
+describe("getPointsForPosition", () => {
+  it("returns F1 points for podium positions", () => {
+    expect(getPointsForPosition(1)).toBe(25);
+    expect(getPointsForPosition(2)).toBe(18);
+    expect(getPointsForPosition(3)).toBe(15);
+  });
+
+  it("returns 0 for unknown positions", () => {
+    expect(getPointsForPosition(99)).toBe(0);
   });
 });
 
