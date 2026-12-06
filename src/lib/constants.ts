@@ -1,3 +1,5 @@
+import type { Driver } from "./types";
+
 export const SITE_NAME = "Friendly Competition";
 export const SITE_TAGLINE = "Fantasy leagues for the curious mind";
 
@@ -68,5 +70,3 @@ export const FALLBACK_CALENDAR: Record<number, { round: number; name: string; da
   ],
   2027: [],
 };
-
-import type { Driver } from "./types";
