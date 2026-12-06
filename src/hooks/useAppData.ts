@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { RaceWithResults, User, Prediction, LeaderboardEntry, Driver } from "@/lib/types";
-import { calculatePoints } from "@/lib/scoring";
+import { calculateLeaderboard } from "@/lib/standings";
 import { CURRENT_SEASON } from "@/lib/constants";
 
 interface AppData {
@@ -143,58 +143,6 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
       }));
     }
   }, [activeSeason]);
-
-  // Helper: Calculate leaderboard from races, users, predictions
-  function calculateLeaderboard(
-    races: RaceWithResults[],
-    users: User[],
-    predictions: Prediction[],
-    season: number
-  ): LeaderboardEntry[] {
-    const userMap = new Map<number, { username: string; totalPoints: number; racePoints: Record<number, number> }>();
-
-    users.forEach(user => {
-      userMap.set(user.id, {
-        username: user.username,
-        totalPoints: 0,
-        racePoints: {},
-      });
-    });
-
-    races.forEach(race => {
-      userMap.forEach((userData) => {
-        userData.racePoints[race.round] = 0;
-      });
-    });
-
-    predictions.forEach(prediction => {
-      const userData = userMap.get(prediction.userId);
-      if (!userData) return;
-
-      const race = races.find(r => r.name === prediction.raceName);
-      if (!race) return;
-
-      const points = calculatePoints(
-        prediction.picks,
-        race.results,
-        prediction.isLate,
-        false
-      );
-
-      userData.totalPoints += points;
-      userData.racePoints[race.round] = points;
-    });
-
-    return Array.from(userMap.entries())
-      .map(([userId, { username, totalPoints, racePoints }]) => ({
-        userId,
-        username,
-        season,
-        totalPoints,
-        racePoints,
-      }))
-      .sort((a, b) => b.totalPoints - a.totalPoints);
-  }
 
   // Additional API helpers
   const addUser = useCallback(async (username: string) => {
