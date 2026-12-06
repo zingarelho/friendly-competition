@@ -17,6 +17,22 @@ Entry format:
 
 <!-- Entries below, newest first -->
 
+## [2026-12-05] — pi (coding agent) — GitHub issue migration (per discussion with owner)
+- Status: done
+- Changed: `backlog.md` (migration banner + issue mapping + audit of non-converted TODO.md items), `PLAN.md` §4–§6 (queue is now GitHub Issues; claim rule updated; next steps updated)
+- Summary: Migrated all actionable work to GitHub Issues on `zingarelho/friendly-competition`:
+  - 23 backlog items → issues #1–#23 with criticality labels (`critical`/`high`/`medium`/`low`) and milestones M1–M3.
+  - M0 items (#1–#4) closed immediately — done in commit `638df73`.
+  - 7 TODO.md Phase 1 leftovers → issues #24–#30, milestone **M4 — TODO.md Phase 1 leftovers**.
+  - 6 TODO.md Phase 2 items → issues #31–#36, label `icebox`, no milestone.
+  - TODO.md Phase 3 **not** migrated (stays in TODO.md as wishlist archive).
+  - Created milestones: M1 (#1), M2 (#2), M3 (#3), M4 (#4) and labels: critical, high, medium, low, icebox.
+- Verification: `gh api repos/.../milestones` and `gh issue list` confirmed creation; all issue numbers captured in mapping table in `backlog.md`.
+- Notes / handoff:
+  - TODO.md items **not** converted (audit recorded in `backlog.md` banner): form reset (done), leaderboard useMemo (done/ineffective), season selector (done), duplicate-prediction validation (folded into #5 tests), Vercel Postgres JWT handling (speculative, DB layer now Turso).
+  - Backlog IDs CLB/HLB/MLB/LLB remain the canonical internal references; GitHub issue numbers are the tracking keys. Mapping lives in `backlog.md`.
+  - Next: push `chore/m0-housekeeping`, open PR referencing #1–#4, then start #5 (CLB-001).
+
 ## [2026-12-05] — pi (coding agent) — M0 (HLB-005, LLB-004, MLB-008, MLB-009) + planning docs
 - Status: done (pending npm install / verification on a machine with Node)
 - Changed:

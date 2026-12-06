@@ -1,5 +1,41 @@
 # Friendly Competition — Code Backlog
 
+> **STATUS: MIGRATED TO GITHUB ISSUES (2026-12-05).**
+> This document is now historical reference — the authoritative queue is the
+> GitHub issue tracker. Mapping:
+>
+> | Backlog ID | Issue | | Backlog ID | Issue |
+> |---|---|---|---|---|
+> | CLB-001 | #5 | | MLB-004 | #15 |
+> | CLB-002 | #6 | | MLB-005 | #16 |
+> | CLB-003 | #7 | | MLB-001 | #17 |
+> | CLB-004 | #8 | | MLB-002 | #18 |
+> | CLB-005 | #9 | | MLB-003 | #19 |
+> | HLB-001 | #12 | | MLB-007 | #20 |
+> | HLB-002 | #13 | | MLB-006 | #11 |
+> | HLB-003 | #10 | | LLB-001 | #21 |
+> | HLB-004 | #14 | | LLB-002 | #22 |
+> | MLB-008 | #2 | | LLB-003 | #23 |
+> | MLB-009 | #3 | | LLB-004 | #4 |
+> | HLB-005 | #1 | | | |
+>
+> M0 items (#1–#4) were closed immediately: done in commit `638df73`.
+> TODO.md Phase 1 leftovers → issues #24–#30 (milestone M4).
+> TODO.md Phase 2 → issues #31–#36 (label `icebox`). TODO.md Phase 3 was
+> **not** migrated — it stays in `TODO.md` as a wishlist archive.
+>
+> **Migration audit — TODO.md items deliberately not converted to issues**
+> (already done, recorded here instead):
+> - "Add form reset after successful prediction submission" — implemented in
+>   `PredictionForm.tsx::handleSubmit`.
+> - "Optimize leaderboard calculation with `useMemo`" — effectively done; the
+>   leaderboard is computed once per data load, `useMemo` adds nothing.
+> - "Add season selector" — implemented (`SeasonSwitcher.tsx`).
+> - "Validate duplicate prediction prevention" — covered by M1 scoring tests
+>   (#5) rather than a standalone issue.
+> - "Handle JWT expiration for Vercel Postgres (if applicable)" — skipped as
+>   speculative; the DB layer now targets Turso/libSQL.
+
 Backlog generated from the codebase assessment. Items are ranked by criticality (not by effort). Focus is on core logic, correctness, data integrity, and maintainability. Cosmetic items are intentionally excluded.
 
 ---

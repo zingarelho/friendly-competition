@@ -92,29 +92,31 @@ Phase 3 stays parked.
 
 ## 4. Multi-Agent Coordination Rules
 
-1. **Claim before you code.** Before starting a task, add a row to `WORKLOG.md` with status `in-progress`, your agent/actor name, and the task ID.
-2. **One task per agent at a time.** No parallel edits to the same file cluster:
+1. **The queue is the GitHub issue tracker.** `TODO.md` and `backlog.md` are reference documents only. Every actionable item is a GitHub issue with a milestone (M1–M4) or an `icebox` label; `backlog.md` holds the backlog→issue mapping.
+2. **Claim before you code.** Assign yourself to the issue on GitHub and comment "starting". Add a row to `WORKLOG.md` with status `in-progress` and the issue number.
+3. **One task per agent at a time.** No parallel edits to the same file cluster:
    - Scoring cluster: `scoring.ts`, `standings.ts`, `useAppData.ts` → serialize.
    - DB cluster: `db-sqlite.ts`, `db-turso.ts` → serialize.
    - API cluster: `api/data/route.ts`, `api/races/route.ts` → serialize.
    - Components can be worked in parallel if they don't touch the above.
-3. **Small, verifiable units.** A task = one backlog item (or a clearly-marked part of one). M1 items 1–5 are each separate sessions.
-4. **Verification gate.** A task is not done until, in this repo:
+4. **Small, verifiable units.** One issue per agent at a time; large issues (e.g. #5/CLB-001) may be split into clearly-marked parts. M1 items are each separate sessions.
+5. **Verification gate.** A task is not done until, in this repo:
    - `npm run lint` clean,
    - `npm run build` clean,
    - scoring-related tasks: new/updated unit tests pass,
    - DB-adapter tasks: manually verified against both adapters (local SQLite + note what was verified for Turso).
-5. **Never edit `TODO.md` or `backlog.md` to mark work done.** Status lives in `WORKLOG.md`. Those two documents are reference material; `WORKLOG.md` is the ledger.
-6. **Schema changes require a migration note.** Any change to table shapes must include a one-off migration snippet recorded in `WORKLOG.md` (and applied to any live DB).
+6. **PR links the issue.** Use `Closes #N` / `Fixes #N` in the PR description so the issue auto-closes on merge; issue numbers map back to backlog IDs via `backlog.md`.
+7. **Never edit `TODO.md` or `backlog.md` to mark work done.** Status lives in GitHub issues and `WORKLOG.md`. Those two documents are reference material; `WORKLOG.md` is the ledger.
+8. **Schema changes require a migration note.** Any change to table shapes must include a one-off migration snippet recorded in `WORKLOG.md` (and applied to any live DB).
 
 ---
 
 ## 5. Logging Conventions (mandatory)
 
-All completed or in-progress work is recorded in `WORKLOG.md` at the repo root (create it on first entry). Entry format, newest first:
+All completed or in-progress work is recorded in `WORKLOG.md` at the repo root. Issue tracking lives on GitHub; the ledger records execution detail (what changed, verification results, handoffs). Entry format, newest first:
 
 ```
-## [YYYY-MM-DD] — <agent/actor name> — <task ID or "misc">
+## [YYYY-MM-DD] — <agent/actor name> — <issue #N / backlog ID or "misc">
 - Status: in-progress | done | blocked | abandoned
 - Changed: <files touched>
 - Summary: <1–3 lines, what was done and why>
@@ -129,8 +131,9 @@ Rules:
 
 ---
 
-## 6. Immediate Next Steps (this session or the next one)
+## 6. Immediate Next Steps
 
-1. Create `WORKLOG.md` with the template above.
-2. Execute M0 (delete `test_fixes.js`, add Vitest, record `swr`/`zod` decision).
-3. Start M1 item 1 (CLB-001, leaderboard carry-forward) — it is the single highest-value fix and unlocks honest analytics later.
+1. ~~Create `WORKLOG.md`~~ — done.
+2. ~~Execute M0~~ — done (commit `638df73`, issues #1–#4 closed; npm verification pending on a machine with Node).
+3. Start M1 item 1 (CLB-001 = GitHub issue #5, leaderboard carry-forward) — it is the single highest-value fix and unlocks honest analytics later.
+4. Push `chore/m0-housekeeping` and open a PR referencing issues #1–#4.
