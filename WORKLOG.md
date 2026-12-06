@@ -17,6 +17,22 @@ Entry format:
 
 <!-- Entries below, newest first -->
 
+## [2026-12-05] — pi (coding agent) — issue #5 / CLB-001 — Leaderboard carry-forward scoring
+- Status: done (pending npm verification on a machine with Node)
+- Changed:
+  - `src/lib/standings.ts` (new) — shared scoring module: `scoreUserRace(userId, race, races, predictions)` implements the carry-forward rule once, and `calculateLeaderboard(races, users, predictions, season)` builds standings from it
+  - `src/hooks/useAppData.ts` — removed the local `calculateLeaderboard` (which ignored carry-forward); now imports from `@/lib/standings`; dropped unused `calculatePoints` import
+  - `src/components/PredictionsView.tsx` — replaced the inline carry-forward logic with `scoreUserRace` so the per-user view and the leaderboard cannot diverge; removed unused `ScoredPrediction`/scoring imports
+  - `src/lib/__tests__/scoring.test.ts` (new) — 15 unit tests for `calculatePoints` / `calculateDriverBreakdown` (full/half/zero points, late & missing penalties, boundary cases)
+  - `src/lib/__tests__/standings.test.ts` (new) — 9 tests for `scoreUserRace` (carry-forward, skipping races without predictions, first-race miss, no-results) and `calculateLeaderboard` (carry-forward parity with per-user view, late penalties, zero users, scheduled races)
+- Summary: Fixes the core inconsistency where the leaderboard summed only explicit predictions while `PredictionsView` applied the carry-forward + 50% penalty rule. There is now a single scoring path: `standings.ts` → used by both `calculateLeaderboard` (hook) and `PredictionsView` (per-user cards). Scoring semantics are unchanged for users who submitted predictions; users who missed races now correctly receive carry-forward points on the leaderboard.
+- Verification: **Not run — no Node/npm in this environment.** Required before merge: `npm install`, `npm run lint`, `npm run build`, `npm run test` (24 tests expected to pass). Reviewer should confirm leaderboard total for a user who missed a race now equals the total shown in Predictions tab.
+- Notes / handoff:
+  - Behavior change (intentional): leaderboard `racePoints[round]` for a missed race is now non-zero (carry-forward points), matching the per-user view. Anything consuming `racePoints` for "did not compete" detection would need rethinking — no current consumers do.
+  - Carry-forward walks backwards by round order and uses the most recent prior race with *any* prediction, even one from a race without results — same semantics as the previous `PredictionsView` logic.
+  - Matching is still by `raceName` (CLB-003, issue #7) — unchanged scope; do not conflate.
+  - Branch: `fix/clb-001-leaderboard-carry-forward`, stacked on `chore/m0-housekeeping` (PR #37). PR references issue #5.
+
 ## [2026-12-05] — pi (coding agent) — GitHub issue migration (per discussion with owner)
 - Status: done
 - Changed: `backlog.md` (migration banner + issue mapping + audit of non-converted TODO.md items), `PLAN.md` §4–§6 (queue is now GitHub Issues; claim rule updated; next steps updated)
