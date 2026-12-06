@@ -4,7 +4,7 @@ import { useState } from "react";
 import { UserManagement } from "./UserManagement";
 import type { User } from "@/lib/types";
 import type { Driver } from "@/lib/types";
-import { CalendarPlus, Check, X, Loader2, Users, RefreshCcw } from "lucide-react";
+import { CalendarPlus, Check, X, LoaderCircle, Users, RefreshCcw } from "lucide-react";
 
 interface AdminPanelProps {
   users: User[];
@@ -122,7 +122,7 @@ export function AdminPanel({
             "
           >
             {isCreating ? (
-              <Loader2 size={14} className="animate-spin" />
+              <LoaderCircle size={14} className="animate-spin" />
             ) : (
               <Check size={14} />
             )}
@@ -177,7 +177,7 @@ export function AdminPanel({
             "
           >
             {isRefreshingDrivers ? (
-              <Loader2 size={12} className="animate-spin" />
+              <LoaderCircle size={12} className="animate-spin" />
             ) : (
               <RefreshCcw size={12} />
             )}
