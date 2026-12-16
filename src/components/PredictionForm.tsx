@@ -9,13 +9,13 @@ interface PredictionFormProps {
   users: User[];
   season: number;
   drivers: Driver[];
-  onSave: (userId: number, raceName: string, picks: string[], isLate: boolean) => void;
-  onRemove: (userId: number, season: number, raceName: string) => void;
+  onSave: (userId: number, round: number, raceName: string, picks: string[], isLate: boolean) => void;
+  onRemove: (userId: number, season: number, round: number) => void;
 }
 
 export function PredictionForm({ races, users, season, drivers, onSave, onRemove }: PredictionFormProps) {
   const [selectedUserId, setSelectedUserId] = useState<number>(0);
-  const [selectedRace, setSelectedRace] = useState<string>("");
+  const [selectedRound, setSelectedRound] = useState<number>(0);
   const [picks, setPicks] = useState<string[]>(["", "", "", "", ""]);
   const [isLate, setIsLate] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -55,6 +55,11 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
     return picks.every((p) => isValidPick(p)) && !hasDuplicates();
   };
 
+  const selectedRace = useMemo(
+    () => races.find((r) => r.round === selectedRound),
+    [races, selectedRound]
+  );
+
   const handleSubmit = async () => {
     if (!selectedUserId || !selectedRace) {
       setStatus({ type: "error", message: "Please select a user and race" });
@@ -65,7 +70,13 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
       return;
     }
     try {
-      await onSave(selectedUserId, selectedRace, picks.map((p) => p.toUpperCase()), isLate);
+      await onSave(
+        selectedUserId,
+        selectedRace.round,
+        selectedRace.name,
+        picks.map((p) => p.toUpperCase()),
+        isLate
+      );
       setStatus({ type: "success", message: "Prediction saved!" });
       setPicks(["", "", "", "", ""]);
       setIsLate(false);
@@ -78,7 +89,7 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
   const handleDelete = async () => {
     if (!selectedUserId || !selectedRace) return;
     try {
-      await onRemove(selectedUserId, season, selectedRace);
+      await onRemove(selectedUserId, season, selectedRace.round);
       setStatus({ type: "success", message: "Prediction removed" });
     } catch {
       setStatus({ type: "error", message: "Failed to remove prediction" });
@@ -119,16 +130,16 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
           <div>
             <label className="block text-xs font-medium text-foreground-muted mb-1.5">Race</label>
             <select
-              value={selectedRace}
+              value={selectedRound}
               onChange={(e) => {
-                setSelectedRace(e.target.value);
+                setSelectedRound(Number(e.target.value));
                 setStatus(null);
               }}
               className="w-full bg-background-card border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-accent transition-colors"
             >
-              <option value="">Select race...</option>
+              <option value={0}>Select race...</option>
               {availableRaces.map((r) => (
-                <option key={r.round} value={r.name}>
+                <option key={r.round} value={r.round}>
                   {r.status === "finished" ? "🏁" : "📅"} Round {r.round} — {r.name} ({r.date})
                 </option>
               ))}

@@ -49,14 +49,44 @@ async function ensureTables() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
       season INTEGER NOT NULL,
+      round_num INTEGER NOT NULL,
       race_name TEXT NOT NULL,
       picks TEXT NOT NULL,
       is_late INTEGER DEFAULT 0,
       created_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id),
-      UNIQUE(user_id, season, race_name)
+      UNIQUE(user_id, season, round_num)
     )
   `);
+  await migratePredictionsToRound();
+}
+
+async function tableHasColumn(table: string, column: string): Promise<boolean> {
+  const result = await turso.execute(`PRAGMA table_info('${table}')`);
+  return result.rows.some((row) => row.name === column);
+}
+
+async function migratePredictionsToRound() {
+  // Legacy schema used race_name as the prediction key. Add round_num and
+  // backfill it by looking up the race round from the races table.
+  const hasRound = await tableHasColumn("predictions", "round_num");
+  if (!hasRound) {
+    await turso.execute("ALTER TABLE predictions ADD COLUMN round_num INTEGER");
+    await turso.execute({
+      sql: `
+        UPDATE predictions
+        SET round_num = COALESCE(
+          (SELECT r.round_num FROM races r WHERE r.season = predictions.season AND r.name = predictions.race_name LIMIT 1),
+          0
+        )
+        WHERE round_num IS NULL
+      `,
+      args: [],
+    });
+  }
+  await turso.execute(
+    "CREATE UNIQUE INDEX IF NOT EXISTS ux_predictions_user_season_round ON predictions(user_id, season, round_num)"
+  );
 }
 
 // ─── Users (season-independent) ──────────────────────────
@@ -193,13 +223,13 @@ export async function getPredictions(season?: number): Promise<Prediction[]> {
   let sql: string;
   let args: any[];
   if (season) {
-    sql = `SELECT p.id, p.user_id, u.username, p.season, p.race_name, p.picks, p.is_late, p.created_at
+    sql = `SELECT p.id, p.user_id, u.username, p.season, p.round_num, p.race_name, p.picks, p.is_late, p.created_at
            FROM predictions p JOIN users u ON p.user_id = u.id
            WHERE p.season = ?
            ORDER BY p.created_at DESC`;
     args = [season];
   } else {
-    sql = `SELECT p.id, p.user_id, u.username, p.season, p.race_name, p.picks, p.is_late, p.created_at
+    sql = `SELECT p.id, p.user_id, u.username, p.season, p.round_num, p.race_name, p.picks, p.is_late, p.created_at
            FROM predictions p JOIN users u ON p.user_id = u.id
            ORDER BY p.created_at DESC`;
     args = [];
@@ -210,6 +240,7 @@ export async function getPredictions(season?: number): Promise<Prediction[]> {
     userId: Number(row.user_id),
     username: String(row.username),
     season: Number(row.season),
+    round: Number(row.round_num),
     raceName: String(row.race_name),
     picks: JSON.parse(String(row.picks)),
     isLate: Boolean(row.is_late),
@@ -220,25 +251,26 @@ export async function getPredictions(season?: number): Promise<Prediction[]> {
 export async function savePrediction(
   userId: number,
   season: number,
+  round: number,
   raceName: string,
   picks: string[],
   isLate: boolean
 ): Promise<void> {
   await ensureTables();
   await turso.execute({
-    sql: `INSERT INTO predictions (user_id, season, race_name, picks, is_late)
-          VALUES (?, ?, ?, ?, ?)
-          ON CONFLICT(user_id, season, race_name)
-          DO UPDATE SET picks = excluded.picks, is_late = excluded.is_late`,
-    args: [userId, season, raceName, JSON.stringify(picks), isLate ? 1 : 0],
+    sql: `INSERT INTO predictions (user_id, season, round_num, race_name, picks, is_late)
+          VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(user_id, season, round_num)
+          DO UPDATE SET race_name = excluded.race_name, picks = excluded.picks, is_late = excluded.is_late`,
+    args: [userId, season, round, raceName, JSON.stringify(picks), isLate ? 1 : 0],
   });
 }
 
-export async function removePrediction(userId: number, season: number, raceName: string): Promise<void> {
+export async function removePrediction(userId: number, season: number, round: number): Promise<void> {
   await ensureTables();
   await turso.execute({
-    sql: "DELETE FROM predictions WHERE user_id = ? AND season = ? AND race_name = ?",
-    args: [userId, season, raceName],
+    sql: "DELETE FROM predictions WHERE user_id = ? AND season = ? AND round_num = ?",
+    args: [userId, season, round],
   });
 }
 

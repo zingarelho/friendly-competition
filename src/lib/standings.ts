@@ -45,7 +45,7 @@ export function scoreUserRace(
   predictions: Prediction[]
 ): UserRaceScore {
   const pred = predictions.find(
-    (p) => p.userId === userId && p.raceName === race.name
+    (p) => p.userId === userId && p.round === race.round
   );
 
   if (race.results.length === 0) {
@@ -66,7 +66,7 @@ export function scoreUserRace(
   for (let i = currentIdx - 1; i >= 0; i--) {
     const prevRace = races[i];
     const prevPred = predictions.find(
-      (p) => p.userId === userId && p.raceName === prevRace.name
+      (p) => p.userId === userId && p.round === prevRace.round
     );
     if (prevPred) {
       return {

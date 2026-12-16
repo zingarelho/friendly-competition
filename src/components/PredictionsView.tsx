@@ -11,7 +11,7 @@ interface PredictionsViewProps {
   users: User[];
   predictions: Prediction[];
   season: number;
-  onRemovePrediction: (userId: number, season: number, raceName: string) => void;
+  onRemovePrediction: (userId: number, season: number, round: number) => void;
 }
 
 export function PredictionsView({

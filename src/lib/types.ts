@@ -21,8 +21,9 @@ export interface Prediction {
   id?: number;
   userId: number;
   username: string;
-  raceName: string;
   season: number;
+  round: number;
+  raceName: string;
   picks: string[];
   isLate: boolean;
   createdAt?: string;
