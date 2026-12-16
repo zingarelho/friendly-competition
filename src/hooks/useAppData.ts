@@ -179,6 +179,7 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
 
   const savePrediction = useCallback(async (
     userId: number,
+    round: number,
     raceName: string,
     picks: string[],
     isLate: boolean
@@ -190,6 +191,7 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
         type: "prediction",
         userId,
         season: activeSeason,
+        round,
         raceName,
         picks,
         isLate,
@@ -204,9 +206,9 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
     });
   }, [activeSeason]);
 
-  const removePrediction = useCallback(async (userId: number, season: number, raceName: string) => {
+  const removePrediction = useCallback(async (userId: number, season: number, round: number) => {
     const res = await fetch(
-      `/api/data?type=prediction&userId=${userId}&raceName=${encodeURIComponent(raceName)}&season=${season}`,
+      `/api/data?type=prediction&userId=${userId}&round=${round}&season=${season}`,
       { method: "DELETE" }
     );
     if (!res.ok) throw new Error("Failed to remove prediction");

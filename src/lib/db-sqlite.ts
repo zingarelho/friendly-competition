@@ -49,12 +49,13 @@ function initializeSqliteTables(db: import("better-sqlite3").Database) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
       season INTEGER NOT NULL,
+      round_num INTEGER NOT NULL,
       race_name TEXT NOT NULL,
       picks TEXT NOT NULL,
       is_late INTEGER DEFAULT 0,
       created_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id),
-      UNIQUE(user_id, season, race_name)
+      UNIQUE(user_id, season, round_num)
     );
 
     CREATE TABLE IF NOT EXISTS api_cache (
@@ -63,6 +64,29 @@ function initializeSqliteTables(db: import("better-sqlite3").Database) {
       fetched_at TEXT DEFAULT (datetime('now'))
     );
   `);
+  migratePredictionsToRound(db);
+}
+
+function tableHasColumn(db: import("better-sqlite3").Database, table: string, column: string): boolean {
+  const info = db.prepare(`PRAGMA table_info('${table}')`).all() as { name: string }[];
+  return info.some((col) => col.name === column);
+}
+
+function migratePredictionsToRound(db: import("better-sqlite3").Database) {
+  // Legacy schema used race_name as the prediction key. Add round_num and
+  // backfill it by looking up the race round from the races table.
+  if (!tableHasColumn(db, "predictions", "round_num")) {
+    db.prepare("ALTER TABLE predictions ADD COLUMN round_num INTEGER").run();
+    db.prepare(`
+      UPDATE predictions
+      SET round_num = COALESCE(
+        (SELECT r.round_num FROM races r WHERE r.season = predictions.season AND r.name = predictions.race_name LIMIT 1),
+        0
+      )
+      WHERE round_num IS NULL
+    `).run();
+  }
+  db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS ux_predictions_user_season_round ON predictions(user_id, season, round_num)").run();
 }
 
 // ─── Users (season-independent) ──────────────────────────
@@ -200,11 +224,11 @@ export async function getPredictions(season?: number): Promise<Prediction[]> {
   }
   const db = await getSqliteDb();
   const sql = season
-    ? `SELECT p.id, p.user_id as userId, u.username, p.season, p.race_name as raceName, p.picks, p.is_late as isLate, p.created_at as createdAt
+    ? `SELECT p.id, p.user_id as userId, u.username, p.season, p.round_num as round, p.race_name as raceName, p.picks, p.is_late as isLate, p.created_at as createdAt
        FROM predictions p JOIN users u ON p.user_id = u.id
        WHERE p.season = ?
        ORDER BY p.created_at DESC`
-    : `SELECT p.id, p.user_id as userId, u.username, p.season, p.race_name as raceName, p.picks, p.is_late as isLate, p.created_at as createdAt
+    : `SELECT p.id, p.user_id as userId, u.username, p.season, p.round_num as round, p.race_name as raceName, p.picks, p.is_late as isLate, p.created_at as createdAt
        FROM predictions p JOIN users u ON p.user_id = u.id
        ORDER BY p.created_at DESC`;
   const rows = season
@@ -220,28 +244,29 @@ export async function getPredictions(season?: number): Promise<Prediction[]> {
 export async function savePrediction(
   userId: number,
   season: number,
+  round: number,
   raceName: string,
   picks: string[],
   isLate: boolean
 ): Promise<void> {
   if (isVercel) {
     const { savePrediction: pg } = await import("./db-turso");
-    return pg(userId, season, raceName, picks, isLate);
+    return pg(userId, season, round, raceName, picks, isLate);
   }
   const db = await getSqliteDb();
   db.prepare(`
-    INSERT OR REPLACE INTO predictions (user_id, season, race_name, picks, is_late)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(userId, season, raceName, JSON.stringify(picks), isLate ? 1 : 0);
+    INSERT OR REPLACE INTO predictions (user_id, season, round_num, race_name, picks, is_late)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(userId, season, round, raceName, JSON.stringify(picks), isLate ? 1 : 0);
 }
 
-export async function removePrediction(userId: number, season: number, raceName: string): Promise<void> {
+export async function removePrediction(userId: number, season: number, round: number): Promise<void> {
   if (isVercel) {
     const { removePrediction: pg } = await import("./db-turso");
-    return pg(userId, season, raceName);
+    return pg(userId, season, round);
   }
   const db = await getSqliteDb();
-  db.prepare("DELETE FROM predictions WHERE user_id = ? AND season = ? AND race_name = ?").run(userId, season, raceName);
+  db.prepare("DELETE FROM predictions WHERE user_id = ? AND season = ? AND round_num = ?").run(userId, season, round);
 }
 
 // ─── Races with Results ──────────────────────────────────

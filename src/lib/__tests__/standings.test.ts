@@ -6,8 +6,8 @@ function race(round: number, name: string, results: RaceResult[] = []): RaceWith
   return { round, name, date: "2026-01-01", season: 2026, results, status: results.length > 0 ? "finished" : "scheduled" };
 }
 
-function prediction(userId: number, raceName: string, picks: string[], isLate = false): Prediction {
-  return { userId, username: `user${userId}`, raceName, season: 2026, picks, isLate };
+function prediction(userId: number, round: number, raceName: string, picks: string[], isLate = false): Prediction {
+  return { userId, username: `user${userId}`, round, raceName, season: 2026, picks, isLate };
 }
 
 const R1 = race(1, "Race 1", [
@@ -33,7 +33,7 @@ const USERS: User[] = [
 
 describe("scoreUserRace", () => {
   it("scores an existing prediction with its own lateness flag", () => {
-    const preds = [prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"], true)];
+    const preds = [prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"], true)];
     const { prediction: pred, scored, isCarryForward } = scoreUserRace(1, R1, [R1], preds);
     expect(pred?.isLate).toBe(true);
     expect(isCarryForward).toBe(false);
@@ -41,7 +41,7 @@ describe("scoreUserRace", () => {
   });
 
   it("carries forward the most recent prior prediction with the missing penalty", () => {
-    const preds = [prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"])];
+    const preds = [prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"])];
     const { scored, isCarryForward, carriedFrom } = scoreUserRace(1, R2, [R1, R2], preds);
     expect(isCarryForward).toBe(true);
     expect(carriedFrom).toBe("Race 1");
@@ -53,7 +53,7 @@ describe("scoreUserRace", () => {
 
   it("skips over races without predictions when carrying forward", () => {
     const preds = [
-      prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"]),
+      prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"]),
       // no prediction for Race 2
     ];
     const r3 = race(3, "Race 3", R2.results);
@@ -70,7 +70,7 @@ describe("scoreUserRace", () => {
   });
 
   it("returns nothing scored when the race has no results yet", () => {
-    const preds = [prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"])];
+    const preds = [prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"])];
     const { scored } = scoreUserRace(1, R3, [R1, R2, R3], preds);
     expect(scored).toBeUndefined();
   });
@@ -79,9 +79,9 @@ describe("scoreUserRace", () => {
 describe("calculateLeaderboard", () => {
   it("matches per-user totals including carry-forward", () => {
     const preds = [
-      prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"]), // 80
+      prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"]), // 80
       // alice misses Race 2 → carry forward Race 1 picks: 74.5 * 0.5 = 37.25
-      prediction(2, "Race 2", ["NOR", "VER", "LEC", "HAM", "PIA"]), // 80
+      prediction(2, 2, "Race 2", ["NOR", "VER", "LEC", "HAM", "PIA"]), // 80
     ];
     const board = calculateLeaderboard([R1, R2, R3], USERS, preds, 2026);
 
@@ -102,7 +102,7 @@ describe("calculateLeaderboard", () => {
   });
 
   it("applies late penalties in the leaderboard", () => {
-    const preds = [prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"], true)];
+    const preds = [prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"], true)];
     const board = calculateLeaderboard([R1], [USERS[0]], preds, 2026);
     expect(board[0].totalPoints).toBe(40);
   });
@@ -114,7 +114,7 @@ describe("calculateLeaderboard", () => {
   });
 
   it("keeps scheduled races at zero for all users", () => {
-    const preds = [prediction(1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"])];
+    const preds = [prediction(1, 1, "Race 1", ["VER", "NOR", "LEC", "HAM", "PIA"])];
     const board = calculateLeaderboard([R3], [USERS[0]], preds, 2026);
     expect(board[0].totalPoints).toBe(0);
     expect(board[0].racePoints[3]).toBe(0);

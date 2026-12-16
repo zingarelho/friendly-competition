@@ -51,9 +51,9 @@ export async function POST(request: NextRequest) {
     }
 
     if (type === "prediction") {
-      const { userId, raceName, picks, isLate } = body;
-      if (!userId || !raceName || !Array.isArray(picks) || picks.length !== 5) {
-        return NextResponse.json({ error: "Invalid prediction data. Must have exactly 5 picks." }, { status: 400 });
+      const { userId, round, raceName, picks, isLate } = body;
+      if (!userId || typeof round !== "number" || !raceName || !Array.isArray(picks) || picks.length !== 5) {
+        return NextResponse.json({ error: "Invalid prediction data. Must have a round and exactly 5 picks." }, { status: 400 });
       }
       const validPattern = /^[A-Z]{3}$/;
       for (const pick of picks) {
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       if (unique.size !== picks.length) {
         return NextResponse.json({ error: "Duplicate driver codes in picks" }, { status: 400 });
       }
-      await savePrediction(userId, season, raceName, picks, Boolean(isLate));
+      await savePrediction(userId, season, round, raceName, picks, Boolean(isLate));
       return NextResponse.json({ success: true });
     }
 
@@ -93,9 +93,9 @@ export async function DELETE(request: NextRequest) {
 
     if (type === "prediction") {
       const userId = parseInt(searchParams.get("userId") || "0");
-      const raceName = searchParams.get("raceName");
-      if (!userId || !raceName) return NextResponse.json({ error: "Missing userId or raceName" }, { status: 400 });
-      await removePrediction(userId, season, raceName);
+      const round = parseInt(searchParams.get("round") || "0");
+      if (!userId || !round) return NextResponse.json({ error: "Missing userId or round" }, { status: 400 });
+      await removePrediction(userId, season, round);
       return NextResponse.json({ success: true });
     }
 
