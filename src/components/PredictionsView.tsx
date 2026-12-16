@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import type { RaceWithResults, User, Prediction, ScoredPrediction } from "@/lib/types";
-import { calculateDriverBreakdown, calculatePoints } from "@/lib/scoring";
+import type { RaceWithResults, User, Prediction } from "@/lib/types";
+import { scoreUserRace } from "@/lib/standings";
 import { RaceCard } from "./RaceCard";
 import { ChevronDown } from "lucide-react";
 
@@ -37,42 +37,14 @@ export function PredictionsView({
         return true;
       })
       .map((race) => {
-        const pred = predictions.find(
-          (p) => p.userId === user.id && p.raceName === race.name
+        // Shared scoring helper (same one the leaderboard uses) — includes
+        // the carry-forward rule so this view can never diverge from standings.
+        const { prediction: pred, scored, isCarryForward, carriedFrom } = scoreUserRace(
+          user.id,
+          race,
+          races,
+          predictions
         );
-
-        let scored: ScoredPrediction | undefined;
-        let isCarryForward = false;
-        let carriedFrom: string | undefined;
-
-        if (pred && race.results.length > 0) {
-          scored = calculateDriverBreakdown(
-            pred.picks,
-            race.results,
-            pred.isLate,
-            false
-          );
-        } else if (!pred && race.results.length > 0) {
-          // Find last valid picks for carry-forward
-          const currentIdx = races.findIndex((r) => r.round === race.round);
-          for (let i = currentIdx - 1; i >= 0; i--) {
-            const prevRace = races[i];
-            const prevPred = predictions.find(
-              (p) => p.userId === user.id && p.raceName === prevRace.name
-            );
-            if (prevPred) {
-              scored = calculateDriverBreakdown(
-                prevPred.picks,
-                race.results,
-                false,
-                true
-              );
-              isCarryForward = true;
-              carriedFrom = prevRace.name;
-              break;
-            }
-          }
-        }
 
         return { race, prediction: pred, scored, isCarryForward, carriedFrom };
       });

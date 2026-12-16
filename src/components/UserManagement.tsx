@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { User } from "@/lib/types";
-import { UserPlus, Trash2, Users, Check, X } from "lucide-react";
+import { UserPlus, Trash, Users, Check, X } from "lucide-react";
 
 interface UserManagementProps {
   users: User[];
@@ -124,7 +124,7 @@ export function UserManagement({ users, onAddUser, onRemoveUser }: UserManagemen
                     className="p-1.5 text-foreground-subtle hover:text-danger hover:bg-danger/10 rounded transition-colors"
                     title="Remove user"
                   >
-                    <Trash2 size={14} />
+                    <Trash size={14} />
                   </button>
                 )}
               </div>

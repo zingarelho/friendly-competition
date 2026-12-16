@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import type { RaceWithResults, User, Driver } from "@/lib/types";
-import { Send, Trash2, Check, AlertTriangle } from "lucide-react";
+import { Send, Trash, Check, TriangleAlert } from "lucide-react";
 
 interface PredictionFormProps {
   races: RaceWithResults[];
@@ -172,7 +172,7 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
           </div>
           {hasDuplicates() && (
             <p className="text-xs text-danger mt-2 flex items-center gap-1">
-              <AlertTriangle size={12} />
+              <TriangleAlert size={12} />
               Duplicate driver codes detected
             </p>
           )}
@@ -238,7 +238,7 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
               ? "bg-success/10 text-success"
               : "bg-danger/10 text-danger"
           }`}>
-            {status.type === "success" ? <Check size={14} /> : <AlertTriangle size={14} />}
+            {status.type === "success" ? <Check size={14} /> : <TriangleAlert size={14} />}
             {status.message}
           </div>
         )}
@@ -258,7 +258,7 @@ export function PredictionForm({ races, users, season, drivers, onSave, onRemove
               onClick={handleDelete}
               className="flex items-center gap-2 px-4 py-2.5 text-danger text-sm font-medium rounded-lg hover:bg-danger/10 transition-colors border border-danger/30"
             >
-              <Trash2 size={14} />
+              <Trash size={14} />
               Delete for this race
             </button>
           )}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { RaceWithResults, User, Prediction, LeaderboardEntry, Driver } from "@/lib/types";
-import { calculatePoints } from "@/lib/scoring";
+import { calculateLeaderboard } from "@/lib/standings";
 import { CURRENT_SEASON } from "@/lib/constants";
 
 interface AppData {
@@ -29,46 +29,56 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
     isRefreshing: false,
   });
 
-  const loadSeasonData = useCallback(async (season: number) => {
-    try {
-      setData(prev => ({ ...prev, isLoading: true, error: null }));
-
-      const [racesRes, usersRes, predictionsRes] = await Promise.all([
-        fetch(`/api/races?action=races&season=${season}`).then(r => r.json()),
-        fetch("/api/data?type=users").then(r => r.json()),
-        fetch(`/api/data?type=predictions&season=${season}`).then(r => r.json()),
-      ]);
-
-      const races = (racesRes as { data: RaceWithResults[] }).data ?? [];
-      const users = (usersRes as { data: User[] }).data ?? [];
-      const predictions = (predictionsRes as { data: Prediction[] }).data ?? [];
-
-      const leaderboard = calculateLeaderboard(races, users, predictions, season);
-
-      setData({
-        races,
-        users,
-        predictions,
-        leaderboard,
-        error: null,
-        isLoading: false,
-        isRefreshing: false,
-      });
-    } catch (err) {
-      console.error("Failed to load data:", err);
-      setData(prev => ({
-        ...prev,
-        error: "Failed to load data. Please try refreshing.",
-        isLoading: false,
-        isRefreshing: false,
-      }));
-    }
-  }, []);
-
-  // Initial load
+  // Initial load / season change — race-condition-safe pattern per React docs:
+  // all setState calls happen asynchronously (after await) and are ignored if the
+  // effect was superseded by a newer render.
   useEffect(() => {
-    loadSeasonData(activeSeason);
-  }, [activeSeason, loadSeasonData]);
+    let ignore = false;
+
+    async function startFetching() {
+      try {
+        const [racesRes, usersRes, predictionsRes] = await Promise.all([
+          fetch(`/api/races?action=races&season=${activeSeason}`).then(r => r.json()),
+          fetch("/api/data?type=users").then(r => r.json()),
+          fetch(`/api/data?type=predictions&season=${activeSeason}`).then(r => r.json()),
+        ]);
+
+        const races = (racesRes as { data: RaceWithResults[] }).data ?? [];
+        const users = (usersRes as { data: User[] }).data ?? [];
+        const predictions = (predictionsRes as { data: Prediction[] }).data ?? [];
+
+        const leaderboard = calculateLeaderboard(races, users, predictions, activeSeason);
+
+        if (!ignore) {
+          setData({
+            races,
+            users,
+            predictions,
+            leaderboard,
+            error: null,
+            isLoading: false,
+            isRefreshing: false,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load data:", err);
+        if (!ignore) {
+          setData(prev => ({
+            ...prev,
+            error: "Failed to load data. Please try refreshing.",
+            isLoading: false,
+            isRefreshing: false,
+          }));
+        }
+      }
+    }
+
+    startFetching();
+
+    return () => {
+      ignore = true;
+    };
+  }, [activeSeason]);
 
   // Fetch available seasons on mount
   useEffect(() => {
@@ -94,9 +104,10 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
       .catch(() => {});
   }, [activeSeason]);
 
-  // Switch season
+  // Switch season (loading state is set here in the event handler, not in the effect)
   const switchSeason = useCallback((season: number) => {
     setActiveSeason(season);
+    setData(prev => ({ ...prev, isLoading: true, error: null }));
   }, []);
 
   // Refresh all data from Jolpica
@@ -143,58 +154,6 @@ export function useAppData(initialSeason: number = CURRENT_SEASON) {
       }));
     }
   }, [activeSeason]);
-
-  // Helper: Calculate leaderboard from races, users, predictions
-  function calculateLeaderboard(
-    races: RaceWithResults[],
-    users: User[],
-    predictions: Prediction[],
-    season: number
-  ): LeaderboardEntry[] {
-    const userMap = new Map<number, { username: string; totalPoints: number; racePoints: Record<number, number> }>();
-
-    users.forEach(user => {
-      userMap.set(user.id, {
-        username: user.username,
-        totalPoints: 0,
-        racePoints: {},
-      });
-    });
-
-    races.forEach(race => {
-      userMap.forEach((userData) => {
-        userData.racePoints[race.round] = 0;
-      });
-    });
-
-    predictions.forEach(prediction => {
-      const userData = userMap.get(prediction.userId);
-      if (!userData) return;
-
-      const race = races.find(r => r.name === prediction.raceName);
-      if (!race) return;
-
-      const points = calculatePoints(
-        prediction.picks,
-        race.results,
-        prediction.isLate,
-        false
-      );
-
-      userData.totalPoints += points;
-      userData.racePoints[race.round] = points;
-    });
-
-    return Array.from(userMap.entries())
-      .map(([userId, { username, totalPoints, racePoints }]) => ({
-        userId,
-        username,
-        season,
-        totalPoints,
-        racePoints,
-      }))
-      .sort((a, b) => b.totalPoints - a.totalPoints);
-  }
 
   // Additional API helpers
   const addUser = useCallback(async (username: string) => {

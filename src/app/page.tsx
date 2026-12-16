@@ -16,7 +16,7 @@ import {
   Flag,
   Settings,
   Send,
-  Loader2,
+  LoaderCircle,
   Zap,
   RefreshCcw,
 } from "lucide-react";
@@ -56,7 +56,7 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <Loader2 size={40} className="animate-spin text-accent mx-auto mb-4" />
+          <LoaderCircle size={40} className="animate-spin text-accent mx-auto mb-4" />
           <p className="text-foreground-muted text-sm">Loading {activeSeason} Season...</p>
         </div>
       </div>

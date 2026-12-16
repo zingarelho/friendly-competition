@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { RaceWithResults } from "@/lib/types";
 import { RaceCard } from "./RaceCard";
-import { RefreshCw, Loader2 } from "lucide-react";
+import { RefreshCw, LoaderCircle } from "lucide-react";
 
 interface RaceInfoProps {
   races: RaceWithResults[];

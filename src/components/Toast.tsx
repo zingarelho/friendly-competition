@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { AlertTriangle, Check, Clock } from "lucide-react";
+import { TriangleAlert, Check, Clock } from "lucide-react";
 
 interface ToastProps {
   message: string;
@@ -12,7 +12,7 @@ interface ToastProps {
 export function Toast({ message, type, onClose }: ToastProps) {
   return (
     <div className={`fixed bottom-4 right-4 z-50 flex w-[320px] items-center gap-3 px-4 py-3 rounded-lg border shadow-lg ${type === "success" ? "bg-success/90 text-success" : "bg-danger/90 text-danger"} animate-fade-in`}>
-      {type === "success" ? <Check size={16} /> : <AlertTriangle size={16} />}
+      {type === "success" ? <Check size={16} /> : <TriangleAlert size={16} />}
       <div>
         <p className="font-medium">{message}</p>
       </div>
