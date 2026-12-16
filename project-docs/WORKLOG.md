@@ -17,6 +17,20 @@ Entry format:
 
 <!-- Entries below, newest first -->
 
+## [2026-12-16] — pi (coding agent) — misc — Reorganize project-management docs
+- Status: done
+- Changed:
+  - Created `project-docs/` directory.
+  - Moved `PLAN.md`, `TODO.md`, `WORKLOG.md`, `INCEPTION.md`, `ARCHITECTURE.md`, `backlog.md`, and `ui-ux-plan.md` from repo root into `project-docs/`.
+  - Updated `project-docs/TODO.md` reference to `README.md` to use `../README.md`.
+  - Updated `project-docs/PLAN.md` logging convention note to point to `project-docs/WORKLOG.md`.
+  - Updated `README.md` deployment, environment-variable, and project-structure details to match the current Turso/libSQL setup.
+  - Added a `Documentation` section in `README.md` linking to `project-docs/`.
+  - Added this WORKLOG entry.
+- Summary: Consolidated project-management and planning Markdown files into a single intuitive folder, keeping `README.md`, `AGENTS.md`, and `CLAUDE.md` at the repo root.
+- Verification: `npm run lint` clean, `npm test` 23/23 passed.
+- Notes / handoff: Internal references among the moved files remain valid because they share the same directory. No code files were changed.
+
 ## [2026-12-05] — pi (coding agent) — issue #5 / CLB-001 — Leaderboard carry-forward scoring
 - Status: done (pending npm verification on a machine with Node)
 - Changed:

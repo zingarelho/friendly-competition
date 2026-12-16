@@ -113,7 +113,7 @@ Phase 3 stays parked.
 
 ## 5. Logging Conventions (mandatory)
 
-All completed or in-progress work is recorded in `WORKLOG.md` at the repo root. Issue tracking lives on GitHub; the ledger records execution detail (what changed, verification results, handoffs). Entry format, newest first:
+All completed or in-progress work is recorded in `project-docs/WORKLOG.md`. Issue tracking lives on GitHub; the ledger records execution detail (what changed, verification results, handoffs). Entry format, newest first:
 
 ```
 ## [YYYY-MM-DD] — <agent/actor name> — <issue #N / backlog ID or "misc">
