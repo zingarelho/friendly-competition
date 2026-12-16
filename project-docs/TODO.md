@@ -102,4 +102,4 @@ Each item is done when:
 
 - Original code review: see INCEPTION.md for detailed findings
 - Architecture decisions: see ARCHITECTURE.md
-- User guide: see README.md
+- User guide: see ../README.md

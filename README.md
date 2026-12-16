@@ -57,6 +57,12 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The SQLite database auto-creates at `data/friendly.db` on first run, seeded with the 2026 F1 calendar.
 
+### Run Tests
+
+```bash
+npm test
+```
+
 ### Build for Production
 
 ```bash
@@ -68,8 +74,10 @@ npm start
 
 1. Push to GitHub
 2. Import into [Vercel](https://vercel.com)
-3. Add a **Vercel Postgres** database (Dashboard → Storage → Postgres)
-4. Deploy — the app auto-detects `VERCEL=1` and switches to Postgres
+3. Create a **Turso** database and add its credentials as environment variables:
+   - `TURSO_DATABASE_URL` — e.g. `libsql://your-db-name.turso.io`
+   - `TURSO_AUTH_TOKEN` — your Turso database auth token
+4. Deploy — the app auto-detects `VERCEL=1` and switches to Turso
 
 No code changes needed. Database tables are created automatically on first request.
 
@@ -77,7 +85,8 @@ No code changes needed. Database tables are created automatically on first reque
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `POSTGRES_URL` | Production only | Auto-set by Vercel when Postgres is linked |
+| `TURSO_DATABASE_URL` | Production only | Turso database URL (`libsql://...`) |
+| `TURSO_AUTH_TOKEN` | Production only | Turso database auth token |
 
 For local development, no environment variables are needed (SQLite is used automatically).
 
@@ -108,7 +117,7 @@ src/
     ├── scoring.ts             ← Scoring engine
     ├── jolpica.ts             ← API client
     ├── db-sqlite.ts           ← Local database (SQLite)
-    └── db-postgres.ts         ← Production database (Vercel Postgres)
+    └── db-turso.ts            ← Production database (Turso/libSQL)
 ```
 
 ## API Routes
@@ -125,12 +134,24 @@ src/
 | `DELETE /api/data?type=user&userId=N` | Remove user |
 | `DELETE /api/data?type=prediction&userId=N&raceName=X` | Remove prediction |
 
+## Documentation
+
+Project planning, architecture, and work tracking lives in [`project-docs/`](project-docs/):
+
+- [`project-docs/ARCHITECTURE.md`](project-docs/ARCHITECTURE.md) — system design and data flow
+- [`project-docs/PLAN.md`](project-docs/PLAN.md) — milestones and coordination rules
+- [`project-docs/TODO.md`](project-docs/TODO.md) — product roadmap
+- [`project-docs/WORKLOG.md`](project-docs/WORKLOG.md) — work ledger
+- [`project-docs/backlog.md`](project-docs/backlog.md) — full code-assessment backlog
+- [`project-docs/INCEPTION.md`](project-docs/INCEPTION.md) — original review and findings
+- [`project-docs/ui-ux-plan.md`](project-docs/ui-ux-plan.md) — UI/UX plan
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS v4
-- **Database**: SQLite (local) / Vercel Postgres (production)
+- **Database**: SQLite (local) / Turso (production)
 - **API**: Jolpica (F1 data)
 - **Icons**: Lucide React
 
