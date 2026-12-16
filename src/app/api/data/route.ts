@@ -8,6 +8,7 @@ import {
   removePrediction,
   seedFallbackCalendar,
 } from "@/lib/db-sqlite";
+import { isAdminAuthValid, adminAuthError } from "@/lib/auth";
 
 // ─── GET: fetch all users or all predictions ─────────────
 
@@ -35,6 +36,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isAdminAuthValid(request)) return adminAuthError();
+
     const body = await request.json();
     const { type } = body;
     const season = body.season ?? new Date().getFullYear();
@@ -80,6 +83,8 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    if (!isAdminAuthValid(request)) return adminAuthError();
+
     const searchParams = request.nextUrl.searchParams;
     const type = searchParams.get("type");
     const season = parseInt(searchParams.get("season") || String(new Date().getFullYear()));

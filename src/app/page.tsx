@@ -9,6 +9,7 @@ import { RaceInfo } from "@/components/RaceInfo";
 import { PredictionForm } from "@/components/PredictionForm";
 import { AdminPanel } from "@/components/AdminPanel";
 import { SeasonSwitcher } from "@/components/SeasonSwitcher";
+import { AdminSecretInput } from "@/components/AdminSecretProvider";
 import { CURRENT_SEASON } from "@/lib/constants";
 import {
   Trophy,
@@ -104,6 +105,7 @@ export default function Home() {
             <span className="text-foreground-muted text-[10px] sm:text-xs sm:hidden">
               {finishedRaces}/{totalRaces}
             </span>
+            <AdminSecretInput />
             <SeasonSwitcher
               activeSeason={activeSeason}
               seasons={availableSeasons}
