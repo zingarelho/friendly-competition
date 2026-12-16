@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchCalendar, fetchResults, fetchAllResults, fetchDrivers } from "@/lib/jolpica";
 import { getCachedData, setCachedData, upsertRaces, saveResults, getRacesWithResults, seedFallbackCalendar } from "@/lib/db-sqlite";
+import { isAdminAuthValid, adminAuthError } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -42,6 +43,7 @@ export async function GET(request: NextRequest) {
       }
 
       case "refresh": {
+        if (!isAdminAuthValid(request)) return adminAuthError();
         const result = await fetchAllResults(String(season));
         if (!result) {
           return NextResponse.json({ error: "API unavailable" }, { status: 503 });
@@ -83,6 +85,7 @@ export async function GET(request: NextRequest) {
       }
 
       case "create-season": {
+        if (!isAdminAuthValid(request)) return adminAuthError();
         const newSeason = parseInt(searchParams.get("season") || "0");
         if (newSeason < 2000 || newSeason > 2099) {
           return NextResponse.json({ error: "Season must be a year between 2000 and 2099" }, { status: 400 });
@@ -104,6 +107,7 @@ export async function GET(request: NextRequest) {
       }
 
       case "refresh-drivers": {
+        if (!isAdminAuthValid(request)) return adminAuthError();
         const drivers = await fetchDrivers(String(season));
         if (drivers.length > 0) {
           await setCachedData(`drivers_${season}`, drivers);

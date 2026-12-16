@@ -17,6 +17,23 @@ Entry format:
 
 <!-- Entries below, newest first -->
 
+## [2026-12-16] — pi (coding agent) — CLB-002 / issue #6 — Auth gate on mutating API routes
+- Status: done (build/tests/lint clean; ready for deploy after setting ADMIN_SECRET)
+- Changed:
+  - `src/lib/auth.ts` (new) — shared `isAdminAuthValid` / `adminAuthError` helpers using `ADMIN_SECRET` env var and `x-admin-secret` header.
+  - `src/components/AdminSecretProvider.tsx` (new) — React context/provider for the admin secret + `AdminSecretInput` component.
+  - `src/app/layout.tsx` — wraps app with `AdminSecretProvider`.
+  - `src/app/page.tsx` — renders `AdminSecretInput` in the header next to the season switcher.
+  - `src/hooks/useAppData.ts` — mutating fetches (add/remove user, save/remove prediction, refresh data, create season, refresh drivers) now include the `x-admin-secret` header.
+  - `src/app/api/data/route.ts` — POST and DELETE handlers require admin auth.
+  - `src/app/api/races/route.ts` — `refresh`, `create-season`, and `refresh-drivers` actions require admin auth.
+  - `.env.local.example` and `README.md` — documented `ADMIN_SECRET` setup.
+- Summary: Adds a minimal shared-secret auth gate to all mutating endpoints. Read-only GET endpoints remain public. The secret is entered once in the UI header and sent with every mutating request.
+- Verification: `npm run lint` clean, `npm run test` 23/23 passed, `npm run build` passed.
+- Notes / handoff:
+  - `ADMIN_SECRET` must be set in production (Vercel env vars) before deploying this branch.
+  - This is intentionally simple: one shared league/admin passcode, not per-user auth.
+
 ## [2026-12-16] — pi (coding agent) — CLB-003 / issue #7 — Predictions keyed by (season, round)
 - Status: done (build/tests/lint clean; functional check passed — prediction submission, Predictions tab, and leaderboard all behave correctly)
 - Changed:

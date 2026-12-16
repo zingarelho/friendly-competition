@@ -77,7 +77,8 @@ npm start
 3. Create a **Turso** database and add its credentials as environment variables:
    - `TURSO_DATABASE_URL` — e.g. `libsql://your-db-name.turso.io`
    - `TURSO_AUTH_TOKEN` — your Turso database auth token
-4. Deploy — the app auto-detects `VERCEL=1` and switches to Turso
+4. Set `ADMIN_SECRET` to a strong, private passcode. Mutating endpoints (add/remove users or predictions, create seasons, refresh data/drivers) require this secret in the UI's admin-secret field. Read-only endpoints stay public.
+5. Deploy — the app auto-detects `VERCEL=1` and switches to Turso
 
 No code changes needed. Database tables are created automatically on first request.
 
@@ -87,8 +88,9 @@ No code changes needed. Database tables are created automatically on first reque
 |----------|----------|-------------|
 | `TURSO_DATABASE_URL` | Production only | Turso database URL (`libsql://...`) |
 | `TURSO_AUTH_TOKEN` | Production only | Turso database auth token |
+| `ADMIN_SECRET` | Production recommended | Passcode required for mutating API endpoints |
 
-For local development, no environment variables are needed (SQLite is used automatically).
+For local development, no environment variables are needed (SQLite is used automatically). If you want to test the auth gate locally, set `ADMIN_SECRET` in `.env.local` and enter it in the app's admin-secret field.
 
 ## Project Structure
 
